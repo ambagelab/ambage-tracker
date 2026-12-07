@@ -1,0 +1,38 @@
+# カナダ（Statistics Canada、Canadian International Merchandise Trade）の輸出の取り込み定義
+#
+# 状態：確認済み（2026-12-01）
+#   - 元のファイル：年ごとの一括ファイル（CIMT-CICM_Tot_Exp_YYYY.zip）の ODPFN017_*.csv（HS8・相手国・米国の州・月ごとの輸出）
+#     見出し：YearMonth/AnnéeMois, HS8, Country/Pays, State/État, Value/Valeur, Quantity/Quantité, Unit of Measure/Unité de Mesure
+#   - 一括ファイルは 2023年以降のみ公開されている（カナダ政府オープンデータ、2026-12-01 確認）
+#   - 金額はカナダドル（千ドル単位ではない）。数量の単位は KGM。相手国は ISO の2文字の符号
+#   - 輸出の合計（Total Exports、ODPFN017）と国内産の輸出（Domestic Exports、ODPFN016。州〔Province〕別）の2種類がある
+#   - 抜き出しの手順：HS8 が 030192 で始まる行を抜き出し、月・品目・相手国ごとに合計する。再輸出＝合計−国内産として、
+#     国内産の輸出（domestic_export）と再輸出（re_export）の2つの流れに分け、data/manual/ca_cimt/ca_exports_YYYY_030192.csv とする
+#     （出所は同じフォルダの PROVENANCE.json。国内産の州別の内訳は ca_domestic_exports_by_province_030192.csv）
+source_id: ca_statcan_cimt
+reporter: CAN
+code_scheme: CA-CEC8
+currency: CAD
+value_scale: 1
+partner_basis:
+  domestic_export: destination
+  re_export: destination
+flow_column: flow
+flow_map:
+  domestic_export: domestic_export
+  re_export: re_export
+quantity_unit_column: unit
+layout: long
+columns:
+  period: period
+  partner: country
+  national_code: hs8
+  quantity: quantity
+  value: value_cad
+period_format: "%Y%m"
+partner_code_type: iso2
+code_filter: ["030192"]
+encoding: utf-8
+licence: Statistics Canada Open Licence（出典：Statistics Canada）
+verified: true
+note: 一括ファイルから抜き出した CSV を取り込む

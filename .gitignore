@@ -1,0 +1,9 @@
+# Retrieved data and intermediate outputs (the evidence log is kept in data/raw/manifest.jsonl)
+data/
+outputs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.env

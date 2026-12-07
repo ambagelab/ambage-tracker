@@ -1,0 +1,27 @@
+# 品目の設定のひな形。このファイルを config/commodities/<品目ID>.yaml にコピーして書き換える。
+# プログラムの変更は不要である。品目ごとに異なる知識は、すべてこのファイルに書く。
+id: example_commodity            # 半角英数字と下線。調査の設定（config/studies/*.yaml）から参照する
+name_ja: 品目の名称
+name_en: Commodity name
+hs6: ["000000"]                  # 対応する HS 6桁（国際的に共通）
+standard_unit: KG                # 比較に使う標準単位（KG または M3）。単位の次元が違う統計は換算しない
+season:
+  start_month: 1                 # 年度の始まりの月（暦年なら1）
+  label: end_year                # 年度の呼び方（start_year：始まりの年、end_year：終わりの年）
+balance_window: null             # 需給バランスを使う場合だけ、集計する月を書く（例：{months: [11, 12, 1, 2, 3, 4, 5]}）
+codes:
+  # 報告国（config/reporters.yaml のキー）ごと、流れ（import・export・domestic_export・re_export）ごとに書く
+  # export を書けば、domestic_export と re_export にも使われる
+  JPN:
+    import:
+      scheme: JP-9               # 取得元が付けるコード体系の名前（取り込み定義の code_scheme と一致させる）
+      codes: ["0000.00-000"]     # 前方一致で選ぶ。区切り文字は無視する
+      precision: exact           # exact：品目と一致する。broader：品目より広い（単価などで判別が必要）
+      separation: none           # broader の場合は unit_value とし、unit_value_bands を書く
+      verified: false            # 一次資料で確認したら true にする
+      source: 確認した資料と日付
+      note: ""
+unit_value_bands: {}             # separation: unit_value を使う場合に、通貨ごとに書く
+non_producer_partners: []        # 対象品目を産出しない国・地域（R01 の検出に使う）
+export_bans: []                  # 輸出禁止（例：{reporter: TWN, months: [11, 12, 1, 2, 3], since: "2007-11", note: …}）
+notes: []

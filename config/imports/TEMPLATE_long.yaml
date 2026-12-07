@@ -1,0 +1,30 @@
+# 縦長の表（1行＝1か月・1相手国・1品目）の取り込み定義のひな形
+# 中国・台湾・韓国・カナダの統計は、最初のファイルをダウンロードした時点で、その見出しの行からこのひな形を書き換えて作る。
+# 1行に輸出と輸入の列が並ぶ表（例：韓国の品目別国別の表）は、輸出用と輸入用の2つの定義を作り、同じファイルを2回取り込む。
+source_id: example_source       # config/reporters.yaml の source_id と一致させる
+reporter: KOR                   # 報告国（ISO3）
+code_scheme: KR-HSK10           # 品目の設定（config/commodities/*.yaml）の scheme と一致させる
+currency: USD
+value_scale: 1                  # 金額の単位（千ドルなら 1000）
+partner_basis:
+  import: origin
+  export: destination
+flow: import                    # ファイル全体が1つの流れの場合。行ごとに異なる場合は flow_column と flow_map を使う
+quantity_unit: KG               # 単位が固定の場合。行ごとに異なる場合は quantity_unit_column を使う
+layout: long
+columns:
+  period: 期間の列名
+  partner: 相手国の列名
+  national_code: 品目コードの列名
+  quantity: 数量の列名
+  value: 金額の列名
+period_format: "%Y%m"           # 期間の書式（例：202401 → %Y%m、2024-01 → %Y-%m、2024.01 → %Y.%m）
+partner_code_type: map          # map：partner_map で対応させる。iso3・iso2：コードをそのまま使う
+partner_map: {}                 # 例：{"홍콩": HKG, "일본": JPN}
+code_filter: []                 # 例：["030192"]
+na_tokens: ["x", "X", "…", "***"]   # 非公表を表す記号（欠損として扱い、0にしない）
+nil_tokens: []                  # 取引なしを表す記号（0として扱う。例：["-"]）
+encoding: utf-8
+licence: 利用条件
+verified: false
+note: ""

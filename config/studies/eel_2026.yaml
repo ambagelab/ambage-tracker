@@ -1,0 +1,123 @@
+# 公開調査1：シラスウナギの国際取引の統計の突き合わせ
+id: eel_2026
+title_ja: シラスウナギの国際取引の統計の突き合わせ（2015〜2026年）
+commodity: anguilla_glass_eel
+period_from: "2015-01"
+period_to: "2026-10"
+reporters: [JPN, HKG, CHN, TWN, KOR, CAN, USA]
+hub: HKG
+mirror_pairs:
+  - exporter: CAN
+    importer: HKG
+    note: カナダの許可漁獲量（年約10トン）と、漁の閉鎖（2023年の途中から2024年まで。カナダ漁業海洋省）と比べる
+  - exporter: CAN
+    importer: HKG
+    export_flows: [domestic_export]
+    label: カナダ産のみ
+    note: 香港の輸入は原産国別のため、カナダの国内産の輸出（再輸出を除く）と比べるのが、原産国の基準をそろえた比較になる
+  - exporter: USA
+    importer: HKG
+    note: 米国の輸出は稚魚と成魚を区別しないため、輸出側は単価による推計を含む
+  - exporter: TWN
+    importer: HKG
+    note: 台湾の輸出禁止期間（11月から翌3月まで）に注意する
+  - exporter: HKG
+    importer: JPN
+    note: 日本の輸入は原産国別のため、香港を経由した他国産は香港からの輸入として計上されない（差の解釈に注意）
+  - exporter: HKG
+    importer: KOR
+    note: 韓国の輸入の相手国の基準を確認する
+  - exporter: HKG
+    importer: CHN
+    note: 中国の輸入の相手国の基準を確認する
+  - exporter: CHN
+    importer: JPN
+  - exporter: CHN
+    importer: KOR
+  - exporter: JPN
+    importer: HKG
+    note: 日本の輸出は稚魚と成魚を区別しないため、単価による推計を含む
+thresholds:
+  mirror_rel: 0.25
+  mirror_abs: 100
+  min_volume: 50
+  uv_robust_z: 3.5
+balance:
+  reporter: JPN
+  inputs: reference/jfa_eel_balance.csv
+  note: 水産庁「ウナギをめぐる状況と対策について」（令和8年7月）の池入数量・採捕報告量・輸入量・輸出量
+validation_targets:
+  - id: V1
+    description: 日本の輸入（養魚用の稚魚）の2026年漁期（2025年11月〜2026年5月）の合計は、水産庁の示すニホンウナギの輸入量5.9トン以上となるはずである
+    reporter: JPN
+    flow: import
+    aggregate: season_window
+    key: 2026
+    expected_min: 5900
+    source: 水産庁「ウナギをめぐる状況と対策について」（令和8年7月）
+    note: 水産庁の数値は原産国と価格からニホンウナギと判断したものであり、税関の数値は他の種を含むため、下限として用いる
+  - id: V2
+    description: 日本の輸入（養魚用の稚魚）の2025年漁期（2024年11月〜2025年5月）の合計は、3.4トン以上となるはずである
+    reporter: JPN
+    flow: import
+    aggregate: season_window
+    key: 2025
+    expected_min: 3400
+    source: 水産庁「ウナギをめぐる状況と対策について」（令和8年7月）
+  - id: V3
+    description: 香港のカナダ原産の稚魚の輸入（2022年）
+    reporter: HKG
+    flow: import
+    partner: CAN
+    aggregate: year
+    key: 2022
+    expected: 43416
+    source: Trade-IDDS（2026-11-29 取得）。WWFジャパン・中央大学（2025年6月）の約43トンと一致する
+  - id: V4
+    description: 香港のカナダ原産の稚魚の輸入（2024年）
+    reporter: HKG
+    flow: import
+    partner: CAN
+    aggregate: year
+    key: 2024
+    expected: 42801
+    source: Trade-IDDS（2026-11-29 取得）。WWFジャパン・中央大学（2025年6月）の約42トンと一致する
+  - id: V5
+    description: 香港のハイチ原産の稚魚の輸入（2022年）
+    reporter: HKG
+    flow: import
+    partner: HTI
+    aggregate: year
+    key: 2022
+    expected: 100589
+    source: Trade-IDDS（2026-11-29 取得）。WWFジャパン・中央大学（2025年6月）の約100トンと一致する
+  - id: V6
+    description: 日本の香港原産の稚魚の輸入（2024年漁期、2023年11月〜2024年5月）は、WWFジャパン・中央大学の示す8.6トンとなるはずである
+    reporter: JPN
+    flow: import
+    partner: HKG
+    aggregate: season_window
+    key: 2024
+    expected: 8600
+    source: WWFジャパン・中央大学（2025年6月）
+    note: 公表値は0.1トン単位の概数である
+  - id: V7
+    description: 日本の香港原産の稚魚の輸入（2025年漁期）は、水産庁の示す輸入量3.4トンと一致する
+    reporter: JPN
+    flow: import
+    partner: HKG
+    aggregate: season_window
+    key: 2025
+    expected: 3400
+    source: 水産庁「ウナギをめぐる状況と対策について」（令和8年7月）
+    note: 水産庁の輸入量（原産国と価格からニホンウナギと判断したもの）は、日本の統計の香港原産の輸入と一致することを、2026年11月30日に確認した
+  - id: V8
+    description: 日本の香港原産の稚魚の輸入（2026年漁期）は、水産庁の示す輸入量5.9トンと一致する
+    reporter: JPN
+    flow: import
+    partner: HKG
+    aggregate: season_window
+    key: 2026
+    expected: 5900
+    source: 水産庁「ウナギをめぐる状況と対策について」（令和8年7月）
+    note: V7 と同じ

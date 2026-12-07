@@ -1,0 +1,61 @@
+# カナダ（Statistics Canada）の CIMT ウェブアプリ（Canadian International Merchandise Trade Web Application）の
+# 「Data extraction」の出力（report.csv）の取り込み定義
+#
+# 状態：確認済み（2026-12-01）
+#   - 取得の手順：https://www150.statcan.gc.ca/n1/pub/71-607-x/71-607-x2021004-eng.htm → Exports → Data extraction。
+#     HS8 の表示のまま、期間（開始と終了の年・月）、Country/State「Any trade partner」、Canada/province「Canada total」、
+#     Commodity「Specific commodity」で品目を選び、「Annual data」を外して Submit し、表の右上の「Download data」で保存する
+#   - 輸出は「Total exports」（国内産と再輸出の計）だけが得られる。国内産と再輸出の内訳は、このウェブアプリでは得られない
+#     （内訳は、2023年以降の一括ファイル〔ca_cimt.yaml〕で得る）
+#   - 1行目は表題（Total exports）、2行目が見出し。末尾に引用の仕方と取得日の行がある（データの行だけを残す）
+#   - 金額はカナダドル（千ドル単位ではない）。数量の単位は「Weight in kilograms」（KGM）
+#   - 相手国は英語の国名。米国は州ごとに行が分かれるため、相手国ごとに合計する
+#   - 2023年・2024年は、一括ファイル（国内産と再輸出の計）と一致することを確かめた（2026-12-01）
+#   - 一括ファイルの期間と重ねて取り込むと二重に数えるため、取り込みは 2022年12月までとする（--period-to 2022-12）
+source_id: ca_statcan_cimt_webapp
+reporter: CAN
+code_scheme: CA-CEC8
+currency: CAD
+value_scale: 1
+partner_basis:
+  export: destination
+flow: export
+quantity_unit: KGM
+layout: long
+skiprows: 1
+columns:
+  period: Period
+  partner: Country
+  national_code: Commodity
+  quantity: Quantity
+  value: Value ($)
+period_format: "%Y-%m-%d"
+keep_rows_matching:
+  Period: '^\d{4}-\d{2}-\d{2}$'
+code_regex: '^\s*(\d{4}\.\d{2}\.\d{2})'
+code_filter: ["030192"]
+aggregate: true
+partner_code_type: map
+partner_map:
+  Hong Kong: HKG
+  China: CHN
+  Korea, South: KOR
+  Taiwan: TWN
+  Japan: JPN
+  Viet Nam: VNM
+  United States: USA
+  Belgium: BEL
+  Portugal: PRT
+  Denmark: DNK
+  Spain: ESP
+  Netherlands: NLD
+  Italy: ITA
+  Jamaica: JAM
+  Singapore: SGP
+  Hungary: HUN
+  Belize: BLZ
+  Egypt: EGY
+encoding: utf-8-sig
+licence: Statistics Canada Open Licence（出典：Statistics Canada, Canadian International Merchandise Trade Web Application）
+verified: true
+note: CIMT ウェブアプリの report.csv（輸出の合計）を取り込む

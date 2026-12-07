@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the report for which it was developed,
+  as given under preferred-citation.
+type: software
+title: ambage-tracker
+abstract: >-
+  A command-line tool that retrieves and imports official trade statistics,
+  converts them into one common table and compares the records of trading
+  partners. Knowledge specific to a commodity is kept in configuration files.
+  Version 0.1.0 was used for the report given under preferred-citation.
+version: 0.1.0
+date-released: 2026-12-14
+license: MIT
+repository-code: "https://github.com/ambagelab/ambage-tracker"
+authors:
+  - name: Ambage Lab
+    email: ambage.lab@gmail.com
+    website: "https://ambagelab.com"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24906202
+    description: >-
+      Zenodo record of the report, version 1.0, which also archives the data
+      behind its figures and tables and this version of the code
+keywords:
+  - trade statistics
+  - mirror statistics
+  - eels
+  - Anguilla
+  - Hong Kong
+preferred-citation:
+  type: report
+  title: >-
+    “Hong Kong-origin” glass eels: reconciling official trade statistics
+    across Japan, Hong Kong and North America
+  authors:
+    - name: Ambage Lab
+  year: 2026
+  version: "1.0"
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.24906202
+  url: "https://doi.org/10.5281/zenodo.24906202"

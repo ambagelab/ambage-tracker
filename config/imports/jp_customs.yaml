@@ -1,0 +1,80 @@
+# 日本（財務省「貿易統計」）の CSV の取り込み定義
+#
+# 状態：確認済み（2026-11-30）
+#   - 形式は、e-Stat に掲載されている「品別国別表」の CSV で確認した。1行に、品目・国ごとの12か月分の数量と金額が並ぶ横長の表である
+#     見出し：Exp or Imp, Year, HS, Country, Unit1, Unit2, Quantity1-Year, Quantity2-Year, Value-Year, Quantity1-Jan, Quantity2-Jan, Value-Jan, …
+#   - 輸出入の区分は 1＝輸出、2＝輸入。品目番号は「'030192100'」のように引用符付きで記録される（区切り文字として除く）
+#   - 0301.92 の行は、Unit1 が空欄で Unit2 が KG である。したがって、数量は Quantity2 を用いる
+#   - 金額は千円単位。文字コードは UTF-8
+#   - 国名の符号（partner_map）は「統計国名符号表」で確認した（2026-11-29）
+#     https://www.customs.go.jp/toukei/sankou/dgorder/a1.htm
+#   - ファイルの所在：e-Stat「普通貿易統計 > 貿易統計_全国分 > 月次 > 品別国別表 > 輸出／輸入」。各年の12月分（年の途中は最新月分）の「１部 01-05類」に第3類が含まれる
+#
+# 取り込む期間は --period-from と --period-to で指定する。指定しないと、数値が0でない最後の月までを取得済みとみなすため、
+# 年末の月に取引がない年は期間が短くなる。年の途中のファイルでは、公表前の月も0になっている。
+#   ambage import-file --mapping config/imports/jp_customs.yaml --file <CSV> --period-from 2025-01 --period-to 2025-12
+#   ambage import-file --mapping config/imports/jp_customs.yaml --file <CSV> --period-from 2026-01 --period-to 2026-10
+# 他の品目に使う場合は、その品目の行の Unit1・Unit2 を確かめ、数量の列（Quantity1 か Quantity2）を選び直す。
+source_id: jp_customs
+reporter: JPN
+code_scheme: JP-9
+currency: JPY
+value_scale: 1000              # 金額は千円単位（税関 FAQ 4-3）
+partner_basis:
+  import: origin               # 輸入は原産国別
+  export: destination          # 輸出は仕向国別
+flow_column: Exp or Imp
+flow_map:
+  "1": export
+  "2": import
+quantity_unit_column: Unit2    # 0301.92 の行は Unit2 が KG
+layout: wide_months
+columns:
+  partner: Country             # 3桁の国名符号
+  national_code: HS            # 9桁の統計品目番号
+wide:
+  year_column: Year
+  quantity_pattern: "Quantity2-{mon}"
+  value_pattern: "Value-{mon}"
+partner_code_type: map
+partner_map:
+  "103": KOR   # 大韓民国
+  "104": PRK   # 北朝鮮
+  "105": CHN   # 中華人民共和国
+  "106": TWN   # 台湾
+  "108": HKG   # 香港
+  "110": VNM   # ベトナム
+  "111": THA   # タイ
+  "112": SGP   # シンガポール
+  "113": MYS   # マレーシア
+  "117": PHL   # フィリピン
+  "118": IDN   # インドネシア
+  "120": KHM   # カンボジア
+  "123": IND   # インド
+  "129": MAC   # マカオ
+  "205": GBR   # 英国
+  "207": NLD   # オランダ
+  "210": FRA   # フランス
+  "213": DEU   # ドイツ
+  "217": PRT   # ポルトガル
+  "218": ESP   # スペイン
+  "220": ITA   # イタリア
+  "302": CAN   # カナダ
+  "304": USA   # アメリカ合衆国
+  "305": MEX   # メキシコ
+  "321": CUB   # キューバ
+  "322": HTI   # ハイチ
+  "323": DOM   # ドミニカ共和国
+  "324": PRI   # プエルトリコ
+  "501": MAR   # モロッコ
+  "506": EGY   # エジプト
+  "509": MRT   # モーリタニア
+  "510": SEN   # セネガル
+  "546": MDG   # マダガスカル
+  "601": AUS   # オーストラリア
+  "606": NZL   # ニュージーランド
+code_filter: ["030192"]        # 生きたウナギ（0301.92）の行だけを取り込む
+encoding: utf-8-sig
+licence: 政府標準利用規約（第2.0版）。出典：財務省「貿易統計」（e-Stat）
+verified: true
+note: e-Stat の品別国別表の CSV で形式を確認した（2026-11-30）

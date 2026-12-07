@@ -1,0 +1,134 @@
+# 報告国（統計を作成・公表する国・地域）の定義
+#   partner_basis：相手国の計上の基準（origin＝原産国、destination＝仕向国、consignment＝積出国）
+#   value_basis  ：金額の評価基準。比較は数量で行い、金額は単価の計算にだけ使う
+#   verified     ：一次資料で確認した事項
+#   unverified   ：確認が済んでいない事項（公表の前にすべて確認する）
+reporters:
+  JPN:
+    name_ja: 日本
+    source_id: jp_customs
+    currency: JPY
+    partner_basis: {import: origin, export: destination}
+    value_basis: {import: CIF, export: FOB}
+    access: e-Stat に掲載された品別国別表の CSV（各年の12月分、年の途中は最新月分の「１部 01-05類」）。登録は要しない
+    licence: 税関ホームページの利用規約（出典を明示すれば商用利用可）。e-Stat 経由の場合は政府標準利用規約（第2.0版、CC BY 4.0 互換）
+    attribution: 出典：財務省「貿易統計」
+    verified:
+      - 輸入は原産国別、輸出は仕向国別に計上する（税関 FAQ 3-1）
+      - 金額は千円単位であり、千円未満は切り捨てる（税関 FAQ 4-3）
+      - 輸入の品目は 0301.92-100「養魚用の稚魚」（KG）と 0301.92-200「その他のもの」（KG）に分かれる（実行関税率表 2026年10月31日版）
+      - 輸出の品目は 0301.92-000「うなぎ（アングイルラ属のもの）」のみであり、稚魚と成魚を区別しない（輸出統計品目表 2026年1月1日版）
+      - 輸入者・輸出者の申出により、一部の数値を非公表とする処理がある
+      - 数値は速報、確報、確々報、確定の順に改定される
+      - 国名の符号（例：香港 108、中国 105、台湾 106、韓国 103、カナダ 302、米国 304、エジプト 506）（統計国名符号表、2026-11-29・30 確認）
+      - CSV の形式（e-Stat の品別国別表、2026-11-30 確認）。1行に12か月分が並ぶ横長の表で、0301.92 の行は Unit2 が KG（数量は Quantity2）
+    unverified:
+      - 非公表処理の対象となった月・相手国の範囲
+  HKG:
+    name_ja: 香港
+    source_id: hk_censtatd_idds
+    currency: HKD
+    partner_basis: {import: origin, domestic_export: destination, re_export: destination}
+    value_basis: {import: CIF, domestic_export: FOB, re_export: FOB}
+    access: API（政府統計処 Trade-IDDS、登録不要）。ambage fetch-hk で取得する
+    licence: DATA.GOV.HK の利用条件（商用・非商用とも無償で再利用可、出典の明示が必要）
+    attribution: "Source: Census and Statistics Department, Hong Kong SAR Government (Trade-IDDS)"
+    verified:
+      - API の仕様（2026-11-29 確認）。月次、HKHS 8桁、相手国別に、数量（KILOGRAM）と金額（HK$ '000）を取得できる
+      - 03019210「EEL FRY (ANGUILLA SPP.), LIVE」と 03019290「EELS (ANGUILLA SPP.), OTHER THAN FRY, LIVE」に分かれる
+      - 輸入は原産国別（co）、地場輸出と再輸出は仕向先別（cc）に取得できる
+      - 数量が「N.A.」で金額が「Nil」のセルは取引のない月である（03019210 の2015〜2026年の全セルで確認、2026-12-01）
+      - 年内の過去月の修正は年の累計にだけ反映されるため、月の合計と年の累計が一致しないことがある
+      - 記録のない品目・原産国は応答から省かれる（API の注記。取得した月に行がなければ0とみなせる）
+      - 原産国は、基本的な材料の形状・性質・形態・用途を恒久的に変える製造工程を経た場所と定義される（API の注記）
+      - 統計は集計水準での利用を主な目的としており、細かい品目の水準では申告の誤りなどが残りうる（API の注記）
+    unverified:
+      - 生きた水産物が「地場輸出」に計上される条件（香港での蓄養・再包装の扱い）
+      - 積替え（transhipment）の貨物が統計の対象外となる範囲
+      - HKHS 2027（2027年1月1日施行）での 0301.92 の細分の変更の有無
+  CHN:
+    name_ja: 中国
+    source_id: cn_gacc
+    currency: USD
+    partner_basis: {import: origin, export: destination}
+    value_basis: {import: CIF, export: FOB}
+    access: 手動取得（海関総署の統計データのオンライン照会。ログインと画像認証を伴うため、自動取得は行わない）
+    licence: 未確認（利用条件を確認するまで、数値を公表物に転載しない）
+    attribution: 出典：中華人民共和国海関総署
+    verified:
+      - 03019210 は鰻の稚魚（Fry）。10桁の細分に 0301921010（A. marmorata の稚魚）と 0301921020（ヨーロッパウナギの稚魚）がある
+    unverified:
+      - 利用条件（商用利用と再配布の可否）
+      - 輸入の相手国が原産国、輸出の相手国が最終仕向国であること
+      - 月次・国別・8桁（または10桁）での取得の可否と、金額の通貨（USD・CNY）
+  TWN:
+    name_ja: 台湾
+    source_id: tw_customs
+    currency: TWD
+    partner_basis: {import: origin, export: destination}
+    value_basis: {import: CIF, export: FOB}
+    access: 手動取得（財政部関務署の貿易統計の照会）
+    licence: 政府資料開放授権条款 第1版（OGDL-Taiwan 1.0。商用利用可、出典の明示が必要、CC BY 4.0 互換）
+    attribution: 出典：財政部関務署
+    verified:
+      - 輸入は生産国別に計上する
+      - シラスウナギの輸出を11月から翌3月まで禁止している（2007年から）
+    unverified:
+      - ウナギの稚魚を区分する CCC コード（11桁）。確認までは 0301.92 全体を単価で判別する
+      - 月次・国別・11桁での取得の可否
+      - 輸出禁止の対象の範囲と、管理の一元化（農業部への移管）の時期
+  KOR:
+    name_ja: 韓国
+    source_id: kr_kcs
+    currency: USD
+    partner_basis: {import: origin, export: destination}
+    value_basis: {import: CIF, export: FOB}
+    access: OpenAPI（公共データポータル 15100475「관세청_품목별 국가별 수출입실적(GW)」、認証キーが必要）または手動取得（수출입무역통계）
+    licence: 公共データポータル上の表示は「이용허락범위 제한 없음」（利用許諾の範囲に制限なし）
+    attribution: 出典：大韓民国関税庁
+    verified:
+      - HSK 0301921000 はシラスウナギ（1尾0.3g以下、養殖用）であり、単位は KG である
+      - OpenAPI の主な引数は serviceKey、strtYymm、endYymm、cntyCd、hsSgn であり、1回の照会は1年以内とする
+      - 数量は純重量（kg）、金額は米ドル（輸入 CIF、輸出 FOB）であり、毎月15日ごろに更新される
+    unverified:
+      - 輸入の相手国が原産国であること
+      - OpenAPI で10桁の hsSgn を指定できること（開発用キーで試験する）
+      - 運用段階での利用申請の要否
+  CAN:
+    name_ja: カナダ
+    source_id: ca_statcan_cimt
+    currency: CAD
+    partner_basis: {import: origin, export: destination}
+    value_basis: {import: VFD, export: FOB}
+    access: 年ごとの一括ファイル（CIMT-CICM_Tot_Exp_YYYY.zip、2023年以降のみ公開）をブラウザで手作業でダウンロードする。サイトにセキュリティチェックがあるため、自動では取得しない
+    licence: Statistics Canada Open Licence（出典の明示が必要）
+    attribution: "Source: Statistics Canada, Canadian International Merchandise Trade Database"
+    verified:
+      - 輸出の品目は、2024年12月まで 03019200「Eels, live」（稚魚と成魚の区別なし）、2025年1月から 03019210「Elvers, live」と 03019290「Eels, nes, live」に分かれる（一括ファイルの品目表 ODPF_2_HS8Desc.TXT、2026-12-01 確認）
+      - 一括ファイルの形式（2026-12-01 確認）。HS8・相手国（ISO の2文字）・米国の州・月ごとの金額（カナダドル）と数量（KGM）
+      - 一括ファイルの輸出は合計（Total Exports、ODPFN017）と国内産の輸出（Domestic Exports、ODPFN016。州別）がある。再輸出は合計と国内産の差として求めた（2023〜2026年で負の差はなかった）
+    unverified:
+      - 輸入の品目 0301.92.00.10「Elvers」（第三者の資料による。関税表で確認する）
+      - 輸出の国別の計上が最終仕向国であること
+      - 国内産の輸出の州（Province）の計上の基準（産地か、輸出者の所在地か）
+      - 2015〜2022年の値（一括ファイルが公開されていないため、ウェブの照会画面で取得する必要がある）
+  USA:
+    name_ja: 米国
+    source_id: us_census
+    currency: USD
+    partner_basis: {export: destination, import: origin}
+    value_basis: {export: FAS, import: customs_value}
+    access: API（Census Bureau International Trade API。API キーが必要、無料登録）。ambage fetch-us で取得する
+    licence: 米国政府の著作物（パブリックドメイン）
+    attribution: "Source: U.S. Census Bureau, International Trade Data. This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau."
+    verified:
+      - Schedule B 0301.92.0000「Eels (Anguilla spp.)」（kg）であり、稚魚と成魚を区別しない
+      - API の変数は E_COMMODITY、COMM_LVL、CTY_CODE、CTY_NAME、ALL_VAL_MO、QTY_1_MO、UNIT_QY1、DF などである
+      - すべての照会に API キーが必要である
+      - API を使う製品には「This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.」の表示が必要であり、国勢調査局の名称を推薦・承認を示すように用いてはならない（Terms of Service、2026-11-30 確認）
+      - 期間を一括して指定できる（time=from 2015-01 to 2026-10）。公表済みの最後の月までが返る（2026-12-01 確認。最後の月は2026-09）
+      - DF を条件として指定できる（DF=1 国内産、DF=2 外国産＝再輸出。2026-12-01 確認）
+      - 既定で表示される変数は CTY_CODE、DF、DISTRICT、E_COMMODITY であり、今回の照会では DISTRICT の列は返らなかった（2026-12-01 確認）
+    unverified:
+      - 国名の対応（connectors/us_census.py の NAME_TO_ISO3 は主要国のみ。2026-12-01 にブラジル、デンマーク、アイルランド、バングラデシュ、エジプト、ガーナを追加）
+      - カナダ向けの輸出の統計がカナダの輸入の記録に基づくこと（米加の統計の交換）

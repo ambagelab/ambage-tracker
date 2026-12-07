@@ -1,0 +1,162 @@
+# ウナギ属の稚魚（シラスウナギ）
+# 品目に固有の知識はすべてこのファイルに置き、プログラムは品目に依存しない。
+id: anguilla_glass_eel
+name_ja: ウナギ属の稚魚（シラスウナギ）
+name_en: Glass eels and elvers (Anguilla spp.), live
+hs6: ["030192"]
+standard_unit: KG
+season:
+  start_month: 11   # 漁期は11月から翌10月まで
+  label: end_year   # 2025年11月〜2026年10月を「2026年漁期（令和8年漁期）」とする
+balance_window:
+  months: [11, 12, 1, 2, 3, 4, 5]
+  note: 水産庁の池入数量の集計期間（11月から翌5月まで）
+codes:
+  JPN:
+    import:
+      scheme: JP-9
+      codes: ["0301.92-100"]
+      precision: exact
+      verified: true
+      source: 実行関税率表（2026年10月31日版）第3類
+      note: 養魚用の稚魚
+    export:
+      scheme: JP-9
+      codes: ["0301.92-000"]
+      precision: broader
+      separation: unit_value
+      verified: true
+      source: 輸出統計品目表（2026年1月1日版）
+      note: 稚魚と成魚を区別しないため、単価で判別する
+  HKG:
+    import:
+      scheme: HKHS-8
+      codes: ["03019210"]
+      verified: true
+      source: Trade-IDDS（2026-11-29 確認）
+    domestic_export:
+      scheme: HKHS-8
+      codes: ["03019210"]
+      verified: true
+      source: Trade-IDDS（2026-11-29 確認）
+    re_export:
+      scheme: HKHS-8
+      codes: ["03019210"]
+      verified: true
+      source: Trade-IDDS（2026-11-29 確認）
+  CHN:
+    import:
+      scheme: CN-8
+      codes: ["03019210"]
+      verified: true
+      source: 中国の税則・統計品目
+      note: 前方一致のため、10桁の細分（0301921010 など）も含まれる
+    export:
+      scheme: CN-8
+      codes: ["03019210"]
+      verified: true
+      source: 中国の税則・統計品目
+  TWN:
+    import:
+      scheme: TW-CCC11
+      codes: ["030192"]
+      precision: broader
+      separation: unit_value
+      verified: false
+      note: 稚魚の細分コードを確認した後、exact に変更する
+    export:
+      scheme: TW-CCC11
+      codes: ["030192"]
+      precision: broader
+      separation: unit_value
+      verified: false
+      note: 稚魚の細分コードを確認した後、exact に変更する
+  KOR:
+    import:
+      scheme: KR-HSK10
+      codes: ["0301921000"]
+      verified: true
+      source: 韓国の関税率表（HSK）
+    export:
+      scheme: KR-HSK10
+      codes: ["0301921000"]
+      verified: true
+      source: 韓国の関税率表（HSK）
+  CAN:
+    export:
+      # カナダの輸出の品目表は、2025年1月に 0301.92.00（生きたウナギ）を Elvers と Other に分けた
+      - scheme: CA-CEC8
+        codes: ["0301.92.00"]
+        precision: broader
+        separation: unit_value
+        valid_to: "2024-12"
+        verified: true
+        source: CIMT の品目表（ODPF_2_HS8Desc.TXT）。03019200「Eels, live」は1988年1月〜2024年12月
+        note: 稚魚と成魚を区別しないため、単価で判別する
+      - scheme: CA-CEC8
+        codes: ["0301.92.10"]
+        valid_from: "2025-01"
+        verified: true
+        source: CIMT の品目表。03019210「Elvers, live」は2025年1月から（Canadian Export Classification 2025）
+      - scheme: CA-CEC8
+        codes: ["0301.92.90"]
+        precision: broader
+        separation: unit_value
+        valid_from: "2025-01"
+        verified: true
+        source: CIMT の品目表。03019290「Eels, nes, live」は2025年1月から（Canadian Export Classification 2025）
+        note: 2025年の香港向けは約1,400〜1,700 CAD/kg で稚魚に近い単価であり、香港の分類には稚魚の大きさの基準がない（政府統計処の回答、2026-12-02）。上限の比較に含め、稚魚は単価で判別する（2026-12-05 決定）
+    import:
+      scheme: CA-HS10
+      codes: ["0301.92.00.10"]
+      verified: false
+      source: 第三者の資料（関税表で確認する）
+  USA:
+    export:
+      scheme: US-SCHB10
+      codes: ["0301.92.0000"]
+      precision: broader
+      separation: unit_value
+      verified: true
+      source: Schedule B
+      note: 稚魚と成魚を区別しないため、単価で判別する
+# 単価（現地通貨/kg）による判別の閾値と、混在する行の按分に使う参考単価（すべて暫定）
+#   単価 ≧ target_min → 全量を稚魚とする
+#   単価 ≦ other_max  → 稚魚を含まないとする
+#   その間            → 稚魚の数量 =（金額 − 数量×other_ref）÷（target_ref − other_ref）で按分する（推計）
+unit_value_bands:
+  JPY:
+    target_min: 300000
+    other_max: 15000
+    target_ref: 1000000
+    other_ref: 3000
+    note: 暫定値。品目コードで稚魚を区別できる統計（日本の輸入など）の単価から、漁期ごとに較正する
+  USD:
+    target_min: 1000
+    other_max: 100
+    target_ref: 4000
+    other_ref: 15
+    note: 暫定値。メーン州などの漁獲の数量と金額、カナダの輸出（Elvers）の単価から較正する
+  CAD:
+    target_min: 500
+    other_max: 100
+    target_ref: 3000
+    other_ref: 20
+    note: 暫定値。2023〜2024年の香港向け（約4,500〜5,000 CAD/kg）、欧州・米国向けの成魚（約15〜30 CAD/kg）、2025年以降の Elvers（約1,000〜2,600 CAD/kg）の単価による
+  TWD:
+    target_min: 60000
+    other_max: 3000
+    target_ref: 300000
+    other_ref: 600
+    note: 暫定値。台湾の稚魚の細分コードを確認できれば不要になる
+non_producer_partners: [HKG]
+export_bans:
+  - reporter: TWN
+    months: [11, 12, 1, 2, 3]
+    since: "2007-11"
+    note: 台湾によるシラスウナギの輸出禁止（11月から翌3月まで）
+notes:
+  - 日本では、2025年12月1日から、ウナギの稚魚の輸出の管理が輸出貿易管理令（経済産業大臣の輸出承認、別表第二33項）から水産流通適正化法に移った。前後で統計の連続性を確認する
+  - 香港では、HKHS 2027（2027年1月1日施行）で品目の細分が変わる可能性がある
+  - 香港をシラスウナギの非産出地域（non_producer_partners）とするのは作業上の仮定であり、公表の前に確認する
+  - 単価の閾値と参考単価は暫定値であり、単価で判別した数量は推計（R05）として扱う
