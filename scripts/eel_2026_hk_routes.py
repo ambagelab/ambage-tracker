@@ -1,8 +1,9 @@
 # 公開調査1 香港の稚魚の輸入の経路：積出国別と原産国別の比較、積出国の基準による米国・カナダとの突き合わせ（年別）
 # 使い方：python scripts/eel_2026_hk_routes.py <追跡ツールのフォルダ> <出力のフォルダ>
-# 前提：data/supplementary/hk_import_routes_*.parquet（fetch-hk-routes）、data/staging の香港・米国の取り込み済みファイル、
+# 前提：data/supplementary/hk_annual_*.parquet と hk_annual_consignment_*.parquet（fetch-hk-annual）、data/staging の米国の取り込み済みファイル、
 #       outputs/eel_2026/rows_used.csv（カナダ）、reference/fx_annual_fed_g5a.csv。2026年は1〜9月、為替は2025年の率で近似。
-# 積出国別の値は月の値しかないため、比較の両側とも月の値の和を用いる（年の累計ではない）。列名は英語（意味は columns_glossary.csv）。
+# 第1.1版（2026年12月）：香港の値は、原産国別も積出国別も年の累計（後の修正を含む）を用いる。2026年は9月までの累計。第1.0版は、積出国別の
+# 年の累計が公表されていないと誤解し、両側とも月の値の和を用いていた。列名は英語（意味は columns_glossary.csv）。
 import sys
 from pathlib import Path
 from decimal import Decimal, ROUND_HALF_UP
@@ -11,11 +12,11 @@ import pandas as pd
 ROOT = Path(sys.argv[1]); OUT = Path(sys.argv[2]); END = "2026-09"
 fx = pd.read_csv(ROOT / "reference/fx_annual_fed_g5a.csv", dtype={"year": str}).set_index("year")
 rate = lambda y, col: fx[col].get(y, fx[col]["2025"])
-r = pd.read_parquet(ROOT / "data/supplementary/hk_import_routes_03019210_2015-01_2026-10.parquet")
-hk = pd.read_parquet(ROOT / "data/staging/hk_03019210_2015-01_2026-10.parquet")
-r = r[r.period <= END].assign(year=lambda d: d.period.str[:4], hkd_m=lambda d: d.value / 1000, t=lambda d: d.quantity / 1000)
-imp = hk[(hk.flow == "import") & (hk.period <= END)].assign(year=lambda d: d.period.str[:4], hkd_m=lambda d: d.value / 1000,
-                                                             t=lambda d: d.quantity / 1000)
+def ytd(name):
+    d = pd.read_parquet(ROOT / f"data/supplementary/{name}_03019210_2015_2025.parquet")
+    d = d[(d.flow == "import") & ((d.statistic == "annual") | ((d.statistic == "ytd") & (d.through_month == END)))]
+    return d.assign(year=d.period, hkd_m=d.value / 1000, t=d.quantity / 1000)
+r, imp = ytd("hk_annual_consignment"), ytd("hk_annual")
 # 1 積出国別と原産国別（主な国）
 KEYS = ["CAN", "USA", "HTI", "DOM", "JPN", "TWN", "CHN", "KOR", "PHL", "MYS", "VNM"]
 cons = r.groupby(["year", "partner"])[["t", "hkd_m"]].sum()
@@ -65,6 +66,13 @@ hh.round(3).to_csv(OUT / "表_ハイチ原産_積出国_年別.csv", encoding="u
 pd.set_option("display.width", 220)
 # 報告書の表7・表8の行（丸める前の値から、四捨五入で作る）
 q = lambda x, d: f"{Decimal(repr(float(x))).quantize(Decimal(d), ROUND_HALF_UP):,}"
+others = both[~both.country.isin(["HTI", "USA", "CAN"])]
+full = cons.join(orig, how="outer", lsuffix="_c", rsuffix="_o").fillna(0).reset_index()
+full["d"] = full.hkd_m_c - full.hkd_m_o
+print("Differences (consigned less origin) above HKD 2 million, other than Haiti, the United States and Canada:")
+print(full[(full.d.abs() > 2) & ~full.partner.isin(["HTI", "USA", "CAN"])][["year", "partner", "d"]].round(2).to_string(index=False))
+print("Totals 2018-2025: Haitian origin", round(hh.loc["2018":"2025"].hk_imports_haiti_origin_hkd_m.sum(), 1),
+      "consigned from Haiti", round(hh.loc["2018":"2025"].hk_imports_consigned_from_haiti_hkd_m.sum(), 1))
 print("Table 7")
 for y in m.index:
     if y == "2026":

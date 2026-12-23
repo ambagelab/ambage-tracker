@@ -26,7 +26,7 @@ ca["hkd"] = ca.vl * ca.rate
 months = [str(p) for p in pd.period_range("2023-01", "2026-09", freq="M")]
 d = ca.pivot_table(index="period", columns="flow", values="hkd", aggfunc="sum").reindex(months).fillna(0) / 1e6
 hk = (u[(u.reporter == "HKG") & (u.partner == "CAN") & (u.flow == "import")].groupby("period").vl.sum() / 1e6).reindex(months).fillna(0)
-# 香港の「カナダから送られた」輸入（積出国別。月の値のみ公表）
+# 香港の「カナダから送られた」輸入（積出国別）。月別の線は月の値、2024年の計は年の累計を用いる（第1.1版で改めた）
 rt = pd.read_parquet(ROOT / "data/supplementary/hk_import_routes_03019210_2015-01_2026-10.parquet")
 hc = (rt[rt.partner == "CAN"].groupby("period").value.sum() / 1000).reindex(months).fillna(0)
 x = pd.DataFrame({"period": months, "ca_domestic_exports_to_hk_hkd_m": d.get("domestic_export", 0).values,
@@ -40,7 +40,9 @@ x["date"] = pd.to_datetime(x.period + "-01")
 y24 = x[x.period.str[:4] == "2024"]
 a = pd.read_parquet(ROOT / "data/supplementary/hk_annual_03019210_2015_2025.parquet")  # 2024年の計の香港の値は、年の累計（後の修正を含む）
 a24 = a[(a.statistic == "annual") & (a.flow == "import") & (a.partner == "CAN") & (a.period == "2024")]
-tot = dict(hk=a24.value.sum() / 1000, hc=y24.hk_imports_consigned_from_ca_hkd_m.sum(), ca=(y24.ca_domestic_exports_to_hk_hkd_m + y24.ca_reexports_to_hk_hkd_m).sum(),
+c = pd.read_parquet(ROOT / "data/supplementary/hk_annual_consignment_03019210_2015_2025.parquet")
+c24 = c[(c.statistic == "annual") & (c.flow == "import") & (c.partner == "CAN") & (c.period == "2024")]
+tot = dict(hk=a24.value.sum() / 1000, hc=c24.value.sum() / 1000, ca=(y24.ca_domestic_exports_to_hk_hkd_m + y24.ca_reexports_to_hk_hkd_m).sum(),
            dom=y24.ca_domestic_exports_to_hk_hkd_m.sum())
 
 T = {
@@ -53,7 +55,7 @@ T = {
         note=("出典：香港特別行政区政府 政府統計処（Trade-IDDS）、DATA.GOV.HK。為替相場：米国連邦準備制度理事会（G.5A、年平均）、FRED。Ambage Lab 集計。\n"
               "カナダの金額は、年平均の為替相場で香港ドルに換算した（2026年は2025年の率で近似）。2025年以降のカナダの値は、稚魚（0301.92.10）とその他（0301.92.90）の計。\n"
               "香港の値は HKHS 03019210（鰻の稚魚）の輸入。実線はカナダ原産、破線はカナダから送られたもの（積出国別）。2本が重なる月は両者が等しい。\n"
-              "2024年の計：カナダ原産は年の累計（後の修正を含む）、カナダから送られたものは月の値の和（積出国別の年の累計は公表されない）。数量による比較は付図1。\n"
+              "2024年の計の香港の値は、いずれも年の累計（後の修正を含む）。数量による比較は付図1。\n"
               "Adapted from Statistics Canada, Canadian International Merchandise Trade (CIMT), 2023–2026. This does not constitute an endorsement by Statistics Canada of this product.")),
     "en": dict(
         file="図4_カナダ_香港_金額_en.png", font="DejaVu Sans", titlesize=11, datefmt="%b\n%Y", call_x="2023-06-25",
@@ -67,7 +69,7 @@ T = {
         note=("Sources: Census and Statistics Department, Government of the Hong Kong SAR (Trade-IDDS), via DATA.GOV.HK; exchange rates: Board of Governors of the\n"
               "Federal Reserve System (US), G.5A annual averages, via FRED. Compiled by Ambage Lab. Canadian values converted at annual average rates (2026 approximated by\n"
               "the 2025 rate). From 2025, Canada: elvers (0301.92.10) and other live eels (0301.92.90) combined. Hong Kong: imports under HKHS 03019210 (eel fry); solid line,\n"
-              "Canadian origin; dashed line, consigned from Canada. Hong Kong's 2024 totals: Canadian origin, year-to-date figure; consigned from Canada, sum of monthly figures.\n"
+              "Canadian origin; dashed line, consigned from Canada. Hong Kong's 2024 totals are year-to-date figures, which include later amendments.\n"
               "Adapted from Statistics Canada, Canadian International Merchandise Trade (CIMT), 2023–2026.\nThis does not constitute an endorsement by Statistics Canada of this product.")),
 }[LANG]
 SURFACE, INK, INK2, GRID = "#ffffff", "#191919", "#666666", "#e6e6e6"

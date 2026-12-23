@@ -4,11 +4,11 @@
 
 ambage-tracker is a command-line tool, written in Python, that retrieves and imports official trade statistics, converts them into one common table and compares the records of trading partners with each other. Knowledge specific to a commodity, such as national codes, their periods of validity and unit-value thresholds, is kept in configuration files, so that another commodity can be examined by adding configuration rather than by changing the code.
 
-Version 0.1.0 was developed for, and used in, Ambage Lab's first public study:
+The tool was developed for Ambage Lab's Investigation No. 1. Version 0.1.1 was used for version 1.1 of the report:
 
-> Ambage Lab (2026). “Hong Kong-origin” glass eels: reconciling official trade statistics across Japan, Hong Kong and North America. Version 1.0. Zenodo. https://doi.org/10.5281/zenodo.24906202
+> Ambage Lab (2026). “Hong Kong-origin” glass eels: reconciling official trade statistics across Japan, Hong Kong and North America. Version 1.1. Zenodo. https://doi.org/10.5281/zenodo.25520156
 
-The report is also published on Ambage Lab's website in [English](https://ambagelab.com/investigations/hong-kong-origin-glass-eels/) and [Japanese](https://ambagelab.com/ja/investigations/hong-kong-origin-glass-eels/). The Zenodo record also holds the manifest of the retrieved files and the data behind each figure and table.
+The report is also published on Ambage Lab's website in [English](https://ambagelab.com/investigations/hong-kong-origin-glass-eels/) and [Japanese](https://ambagelab.com/ja/investigations/hong-kong-origin-glass-eels/). The Zenodo record also holds the manifest of the retrieved files and the data behind each figure and table. Version 0.1.0 of the tool was used for version 1.0 of the report (https://doi.org/10.5281/zenodo.24906202).
 
 ## What the tool does
 
@@ -36,9 +36,9 @@ uv run ambage check   # validates the configuration and lists the items not yet 
 uv run pytest         # the tests use small extracts in tests/fixtures and need no network access
 ```
 
-## Reproducing Public Study 1
+## Reproducing Investigation No. 1
 
-The commands below are run from the repository folder in bash or zsh. They retrieve the statistics used in the report and reproduce its tables and figures. The report uses statistics retrieved on 30 November and 1 December 2026 (Japan Standard Time), and statistics retrieved later may include revisions. On 7 December 2026, we ran steps 2 to 4 in a fresh environment with the statistics retrieved for the report, and confirmed that the data behind every table and figure in the report were reproduced exactly.
+The commands below are run from the repository folder in bash or zsh. They retrieve the statistics used in the report and reproduce its tables and figures. The report uses statistics retrieved on 30 November and on 1 and 22 December 2026 (Japan Standard Time), and statistics retrieved later may include revisions. On 7 December 2026, we ran steps 2 to 4 with version 0.1.0 in a fresh environment, and confirmed that the data behind every table and figure in version 1.0 of the report were reproduced exactly. On 22 December 2026, we ran step 4 with version 0.1.1, and confirmed the same for version 1.1 of the report.
 
 ### 1. Statistics available through APIs
 
@@ -46,7 +46,8 @@ The commands below are run from the repository folder in bash or zsh. They retri
 # Hong Kong: no key is needed. If the usage limit is reached, the tool waits and retries.
 uv run ambage fetch-hk --code 03019210 --start 2015-01 --end 2026-10
 uv run ambage fetch-hk --code 03019290 --start 2015-01 --end 2026-10
-uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-10
+uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-09,2026-10
+uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-09 --import-basis consignment
 uv run ambage fetch-hk-routes --code 03019210 --start 2015-01 --end 2026-10
 uv run ambage fetch-hk-routes --code 03019290 --start 2015-01 --end 2026-10
 
@@ -108,6 +109,7 @@ The scripts in `scripts/` produce the tables and figures of the report from the 
 py() { uv run --with matplotlib --with japanize-matplotlib --with setuptools python "$@"; }
 mkdir -p figures
 for s in us_hk_tables value_tables ca_hk_long hk_routes; do py scripts/eel_2026_$s.py . figures; done
+py scripts/eel_2026_appendix_a_japan.py .   # prints the figures on Japanese-origin fry in Appendix A
 for lang in ja en; do
   for s in fig1_flow fig2_japan fig3_hk_inout fig4_value appfig1_quantity; do
     py scripts/eel_2026_$s.py . figures $lang
@@ -125,7 +127,7 @@ The figure scripts write their data files when they run with `ja`. File names ar
 | `src/ambage_tracker/` | The tool: a connector for each source, the common table, the analyses and the command-line interface |
 | `config/` | Reporters (`reporters.yaml`), commodities (`commodities/`), studies (`studies/`) and definitions for importing files (`imports/`), with notes on what was checked and when |
 | `reference/` | Annual average exchange rates (Federal Reserve, G.5A) and reference figures from the Fisheries Agency of Japan |
-| `scripts/` | Scripts for the tables and figures of Public Study 1, and `prepare_manual_files.py` for files downloaded by hand |
+| `scripts/` | Scripts for the tables and figures of Investigation No. 1, and `prepare_manual_files.py` for files downloaded by hand |
 | `tests/` | Automated tests, with small extracts of official statistics in `tests/fixtures/` |
 
 The folders `data/` and `outputs/` are created when the tool runs and are not part of the repository.
@@ -149,7 +151,12 @@ The figures in `reference/jfa_eel_balance.csv` are cited from Fisheries Agency o
 - The tool uses only statistics that the agencies publish. It does not sign in to websites or get past security checks such as CAPTCHAs; files from websites without an API are downloaded by hand.
 - The connectors and import definitions follow the agencies' APIs and file formats as checked on the dates noted in `config/`. A change made by an agency may require a change in the configuration or the code.
 - The quantities of eel fry recorded under codes that also cover adult eels are estimated from unit values. The thresholds are described in Appendix B of the report and set in `config/commodities/anguilla_glass_eel.yaml`.
-- In version 0.1.0, most comments, messages and configuration notes are in Japanese. English versions are planned for a later version.
+- In version 0.1.1, most comments, messages and configuration notes are in Japanese. English versions are planned for a later version.
+
+## Changes
+
+- **0.1.1.** `fetch-hk-annual` can also retrieve Hong Kong's year-to-date import figures by country of consignment (`--import-basis consignment`), and `--ytd-through` accepts several months. The scripts for Tables 4 to 8 and Figure 4 use year-to-date figures for Hong Kong on both bases, including January–September 2026. A script prints the figures on Japanese-origin fry in Appendix A of the report. The title of Figure 5 states that the figure compares weights.
+- **0.1.0.** First version.
 
 ## Licence
 

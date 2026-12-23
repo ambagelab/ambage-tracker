@@ -4,11 +4,11 @@
 
 ambage-tracker は、公的な貿易統計を取得し又は取り込み、共通の表に変換して、貿易の相手国どうしの記録を突き合わせるコマンドラインのツールである（Python で作成）。品目に固有の知識（各国の品目コードとその有効な期間、単価の閾値など）は設定ファイルに置いているため、別の品目を調べる場合も、コードを変えずに設定を加えることで対応できる。
 
-版 0.1.0 は、Ambage Lab の最初の公開調査のために作成し、その調査に用いた。
+このツールは、Ambage Lab の公開調査 No. 1 のために作成した。版 0.1.1 は、報告書の第1.1版に用いた。
 
-> Ambage Lab（2026）「「香港原産」のシラスウナギ――日本・香港・北米の貿易統計の突き合わせ」第1.0版。Zenodo。https://doi.org/10.5281/zenodo.24906202
+> Ambage Lab（2026）「「香港原産」のシラスウナギ――日本・香港・北米の貿易統計の突き合わせ」第1.1版。Zenodo。https://doi.org/10.5281/zenodo.25520156
 
-報告書は、Ambage Lab のウェブサイトでも[日本語](https://ambagelab.com/ja/investigations/hong-kong-origin-glass-eels/)と[英語](https://ambagelab.com/investigations/hong-kong-origin-glass-eels/)で公開している。Zenodo の記録には、取得したファイルのマニフェストと、各図表のデータも収めている。
+報告書は、Ambage Lab のウェブサイトでも[日本語](https://ambagelab.com/ja/investigations/hong-kong-origin-glass-eels/)と[英語](https://ambagelab.com/investigations/hong-kong-origin-glass-eels/)で公開している。Zenodo の記録には、取得したファイルのマニフェストと、各図表のデータも収めている。版 0.1.0 は、報告書の第1.0版（https://doi.org/10.5281/zenodo.24906202）に用いた。
 
 ## ツールの働き
 
@@ -36,9 +36,9 @@ uv run ambage check   # 設定ファイルを検証し、未確認の項目を�
 uv run pytest         # 試験は tests/fixtures の小さな抜き出しを使い、ネットワークに接続しない
 ```
 
-## 公開調査1の再現
+## 公開調査 No. 1 の再現
 
-以下の命令は、リポジトリのフォルダで bash 又は zsh から実行する。報告書で用いた統計を取得し、その図表を再現する。報告書は2026年11月30日と12月1日（日本時間）に取得した統計を用いており、後に取得した統計には改訂が含まれることがある。2026年12月7日に、報告書のために取得した統計を用いて、新しく用意した環境で手順2〜4を実行し、報告書の全ての図表のデータがそのまま再現されることを確かめた。
+以下の命令は、リポジトリのフォルダで bash 又は zsh から実行する。報告書で用いた統計を取得し、その図表を再現する。報告書は2026年11月30日、12月1日及び12月22日（日本時間）に取得した統計を用いており、後に取得した統計には改訂が含まれることがある。2026年12月7日に、新しく用意した環境で版 0.1.0 により手順2〜4を実行し、報告書の第1.0版の全ての図表のデータがそのまま再現されることを確認した。2026年12月22日には、版 0.1.1 により手順4を実行し、第1.1版についても同じことを確認した。
 
 ### 1. API で取得できる統計
 
@@ -46,7 +46,8 @@ uv run pytest         # 試験は tests/fixtures の小さな抜き出しを使�
 # 香港：キーは不要。利用の上限に達した場合は、ツールが待ってから再試行する。
 uv run ambage fetch-hk --code 03019210 --start 2015-01 --end 2026-10
 uv run ambage fetch-hk --code 03019290 --start 2015-01 --end 2026-10
-uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-10
+uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-09,2026-10
+uv run ambage fetch-hk-annual --code 03019210 --start-year 2015 --end-year 2025 --ytd-through 2026-09 --import-basis consignment
 uv run ambage fetch-hk-routes --code 03019210 --start 2015-01 --end 2026-10
 uv run ambage fetch-hk-routes --code 03019290 --start 2015-01 --end 2026-10
 
@@ -108,6 +109,7 @@ uv run ambage analyze --study eel_2026
 py() { uv run --with matplotlib --with japanize-matplotlib --with setuptools python "$@"; }
 mkdir -p figures
 for s in us_hk_tables value_tables ca_hk_long hk_routes; do py scripts/eel_2026_$s.py . figures; done
+py scripts/eel_2026_appendix_a_japan.py .   # 付録Aの日本原産の稚魚の数値を表示する
 for lang in ja en; do
   for s in fig1_flow fig2_japan fig3_hk_inout fig4_value appfig1_quantity; do
     py scripts/eel_2026_$s.py . figures $lang
@@ -125,7 +127,7 @@ done
 | `src/ambage_tracker/` | ツールの本体（出所ごとの取得と取り込み、共通の表、分析、コマンドライン） |
 | `config/` | 報告国（`reporters.yaml`）、品目（`commodities/`）、調査（`studies/`）及びファイルの取り込みの定義（`imports/`）。確認した事項とその日付の注記を含む |
 | `reference/` | 為替相場の年平均（米国連邦準備制度、G.5A）と、水産庁の参考の数値 |
-| `scripts/` | 公開調査1の図表のスクリプトと、手作業でダウンロードしたファイルのための `prepare_manual_files.py` |
+| `scripts/` | 公開調査 No. 1 の図表のスクリプトと、手作業でダウンロードしたファイルのための `prepare_manual_files.py` |
 | `tests/` | 自動試験。公的統計の小さな抜き出しを `tests/fixtures/` に置いている |
 
 `data/` と `outputs/` のフォルダは、ツールを実行すると作られ、リポジトリには含まれない。
@@ -149,7 +151,12 @@ done
 - ツールは、各機関が公表している統計だけを用いる。ウェブサイトへのログインや、CAPTCHA などのセキュリティチェックの回避は行わない。API のないウェブサイトのファイルは、手作業でダウンロードする。
 - 取得と取り込みの定義は、`config/` に注記した日付の時点での、各機関の API とファイルの形式に従っている。機関が変更を加えた場合は、設定やコードの変更が必要になることがある。
 - 成魚も含む品目コードで記録された稚魚の数量は、単価から推計している。閾値は報告書の付録Bに記し、`config/commodities/anguilla_glass_eel.yaml` で設定している。
-- 版 0.1.0 では、コメント、メッセージ及び設定の注記の多くが日本語である。英語の版は、後の版で用意する予定である。
+- 版 0.1.1 では、コメント、メッセージ及び設定の注記の多くが日本語である。英語の版は、後の版で用意する予定である。
+
+## 変更の履歴
+
+- **0.1.1**：`fetch-hk-annual` で、香港の輸入の年の累計を積出国別にも取得できるようにした（`--import-basis consignment`）。`--ytd-through` に複数の月を指定できるようにした。表4〜表8と図4のスクリプトを、香港の値に、いずれの基準でも年の累計（2026年は1〜9月）を用いるように改めた。報告書の付録Aの日本原産の稚魚の数値を表示するスクリプトを加えた。図5の題に、重さの比較であることを明記した。
+- **0.1.0**：最初の版。
 
 ## ライセンス
 

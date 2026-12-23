@@ -24,20 +24,20 @@ hk = w["hk_imports_us_origin_fry_t"].to_numpy()
 
 T = {
     "ja": dict(
-        file="図5_米国_香港_10月〜1月.png", font=None, titlesize=11.5, call_dx=2.6,
-        title="図5　10月〜翌1月の「米国原産」の稚魚：香港の輸入と、米国・カナダの香港向け輸出（2015/16〜2025/26年）",
+        file="図5_米国_香港_10月〜1月.png", font=None, titlesize=11, call_dx=2.6,
+        title="図5　10月〜翌1月の「米国原産」の稚魚（重さ）：香港の輸入と、米国・カナダの香港向け輸出（2015/16〜2025/26年）",
         unit="トン（10月〜翌1月の計）",
         hk="香港の記録：米国原産の稚魚の輸入", us="米国の記録：香港向けの輸出（生きたウナギの全量）", ca="カナダの記録：香港向けの再輸出（カナダ以外の産）",
         bracket="香港の記録が米国の記録を上回る（2017/18〜2025/26年の9期すべて。計：香港 {h}トン、米国 {u}トン）",
         call="{s}年\n香港の記録　{h}トン\n米国の記録　{u}トン\nカナダの再輸出　{c}トン",
         note=("出典：U.S. Census Bureau（International Trade API）、香港特別行政区政府 政府統計処（Trade-IDDS）、DATA.GOV.HK。Ambage Lab 集計。\n"
               "米国の値は生きたウナギの全量（成魚を含む。国内産と再輸出の計）。値が0の期は棒がない。カナダの値は香港向けの再輸出の全量で、2023/24年から。\n"
-              "香港の値は HKHS 03019210（鰻の稚魚）の米国原産の輸入。各期は10月から翌年1月まで。\n"
+              "香港の値は HKHS 03019210（鰻の稚魚）の米国原産の輸入。各期は10月から翌年1月まで。同じ期間の金額による比較は、本文の4.4に示す。\n"
               "Adapted from Statistics Canada, Canadian International Merchandise Trade (CIMT), 2023–2026. This does not constitute an endorsement by Statistics Canada of this product.\n"
               "This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.")),
     "en": dict(
         file="図5_米国_香港_10月〜1月_en.png", font="DejaVu Sans", titlesize=11, call_dx=2.6,
-        title="Figure 5. US-origin eel fry, October–January: Hong Kong's records vs exporters' records",
+        title="Figure 5. US-origin eel fry, October–January, by weight: Hong Kong's and exporters' records",
         unit="Tonnes (October–January total), seasons 2015/16 – 2025/26",
         hk="Hong Kong's records: imports of US-origin eel fry", us="US records: exports to Hong Kong (all live eels)",
         ca="Canada's records: re-exports to Hong Kong (non-Canadian origin)",
@@ -45,7 +45,8 @@ T = {
         call="{s}\nHong Kong: {h} t\nUS: {u} t\nCanada: {c} t",
         note=("Sources: U.S. Census Bureau (International Trade API); Census and Statistics Department, Government of the Hong Kong SAR (Trade-IDDS), via DATA.GOV.HK.\n"
               "Compiled by Ambage Lab. US: all live eels (including adults; domestic exports and re-exports); no bar where the value is zero.\n"
-              "Canada: all re-exports to Hong Kong, from 2023/24. Hong Kong: imports under HKHS 03019210 (eel fry) of US origin. Seasons run from October to January.\n"
+              "Canada: all re-exports to Hong Kong, from 2023/24. Hong Kong: imports under HKHS 03019210 (eel fry) of US origin.\n"
+              "Seasons run from October to January. Section 4.4 compares the same periods by value.\n"
               "Adapted from Statistics Canada, Canadian International Merchandise Trade (CIMT), 2023–2026.\nThis does not constitute an endorsement by Statistics Canada of this product.\n"
               "This product uses the Census Bureau Data API but is not endorsed or certified by the Census Bureau.")),
 }[LANG]

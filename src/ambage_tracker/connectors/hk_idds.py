@@ -13,6 +13,7 @@
   2026-12-01 確認）。原産国を1つに絞り、積出国を ALL とする照会は fetch_routes_by_origin で試す。積出国別の行は partner_basis="consignment" とし、
   原産国が分かる場合は origin 列に入れる。原産国別の行と二重に数えないよう、統合（warehouse）には入れず、
   data/supplementary/ に別に保存する（年の値も同じ）
+  年の累計（sv=QCy,VCy）も積出国別に照会できる（2026-12-22 確認。fetch_annual の import_basis="consignment"）
 - 数量の figure が空文字で cellfootnoteEN に「N.A.」が付くセルには2種類がある（2026-11-30、2015〜2026年の全セルで確認）
   - 金額が「Nil record for value」のセル：その月に取引がない（期間をまとめて照会すると、一度でも記録のある相手国について
     全ての月のセルが返り、取引のない月はこの形になる）→ 数量0（quantity_status="nil"）とする
@@ -447,28 +448,35 @@ def fetch_annual(
     max_wait: float = 900.0,
     sleep=time.sleep,
     log=print,
+    import_basis: str = "origin",
 ):
     """年の合計（年の累計。後の修正を含む）を取得する。未公表の年は末尾から除く。
 
-    ytd_through（YYYY-MM）を与えれば、その年の1月からその月までの累計も取得する（未公表なら3か月まで遡る）。
-    返す行の period は年（YYYY）とし、statistic（annual／ytd）と through_month（累計の最後の月）の列を加える。
+    ytd_through（YYYY-MM。カンマ区切りで複数の月も可）を与えれば、その年の1月からその月までの累計も取得する
+    （未公表なら3か月まで遡る）。返す行の period は年（YYYY）とし、statistic（annual／ytd）と through_month（累計の
+    最後の月）の列を加える。
+    import_basis="consignment" とすれば、輸入の年の累計を積出国別に取得する（流れは輸入だけ。
+    2026年12月22日に追加。月の値と同じく、年の累計も積出国別に公表されている）。
     """
-    flows = tuple(flows)
+    if import_basis not in ("origin", "consignment"):
+        raise ValueError(f"import_basis must be origin or consignment: {import_basis}")
+    flows = ("import",) if import_basis == "consignment" else tuple(flows)
+    months = [m.strip() for m in (ytd_through or "").split(",") if m.strip()]
     own = client is None
     client = client or make_client()
     frames, covs = [], []
     try:
         fa, ca = fetch(code, str(start_year), str(end_year), data_dir, flows=flows, client=client, pause=pause,
-                       max_wait=max_wait, sleep=sleep, log=log, stat="annual")
+                       max_wait=max_wait, sleep=sleep, log=log, stat="annual", import_basis=import_basis)
         for df in (fa, ca):
             if not df.empty:
                 df["statistic"], df["through_month"] = "annual", df["period"] + "-12"
         frames.append(fa)
         covs.append(ca)
-        if ytd_through:
+        for month in months:
             try:
-                fy, cy = fetch(code, ytd_through, ytd_through, data_dir, flows=flows, client=client, pause=pause,
-                               max_wait=max_wait, sleep=sleep, log=log, stat="ytd")
+                fy, cy = fetch(code, month, month, data_dir, flows=flows, client=client, pause=pause,
+                               max_wait=max_wait, sleep=sleep, log=log, stat="ytd", import_basis=import_basis)
             except QueryRejected as e:
                 log(f"  [注記] 年の途中の累計は取得できませんでした（{e}）。年の合計だけを保存します")
                 fy, cy = pd.DataFrame(), pd.DataFrame()

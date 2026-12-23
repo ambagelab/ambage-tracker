@@ -98,7 +98,8 @@ def fetch_hk_annual(
     code: str = typer.Option(..., help="HKHS コード（例：03019210）"),
     start_year: int = typer.Option(..., help="開始年 YYYY"),
     end_year: int = typer.Option(..., help="終了年 YYYY（未公表の年は自動で除く）"),
-    ytd_through: Optional[str] = typer.Option(None, help="年の途中の累計の最後の月 YYYY-MM（例：2026-10）。未公表なら遡る"),
+    ytd_through: Optional[str] = typer.Option(None, help="年の途中の累計の最後の月 YYYY-MM（例：2026-10。カンマ区切りで複数も可）。未公表なら遡る"),
+    import_basis: str = typer.Option("origin", help="輸入の相手国の基準：origin（原産国別。既定）、consignment（積出国別。輸入だけを取得する）"),
     data: Path = typer.Option(Path("data"), help="データの保存先"),
     flows: str = typer.Option("import,domestic_export,re_export", help="取得する流れ（カンマ区切り）"),
     max_wait: int = typer.Option(900, help="利用の上限に達したときに待つ時間の合計の上限（秒）"),
@@ -109,10 +110,16 @@ def fetch_hk_annual(
     from .schema import YEAR_RE
 
     extra = f"、{ytd_through} までの累計" if ytd_through else ""
-    typer.echo(f"香港の年の合計を取得します（{code}、{start_year}〜{end_year}{extra}）。")
+    if import_basis not in ("origin", "consignment"):
+        typer.echo("[停止] --import-basis は origin 又は consignment としてください。")
+        raise typer.Exit(code=1)
+    label = "、積出国別の輸入" if import_basis == "consignment" else ""
+    typer.echo(f"香港の年の合計を取得します（{code}、{start_year}〜{end_year}{extra}{label}）。")
     facts, cov = _hk_run(lambda: hk_idds.fetch_annual(code, start_year, end_year, data, flows=tuple(flows.split(",")),
-                                                      ytd_through=ytd_through, log=typer.echo, max_wait=max_wait))
-    path = write_supplementary(facts, cov, data, f"hk_annual_{code}_{start_year}_{end_year}", period_re=YEAR_RE)
+                                                      ytd_through=ytd_through, log=typer.echo, max_wait=max_wait,
+                                                      import_basis=import_basis))
+    stem = "hk_annual_consignment" if import_basis == "consignment" else "hk_annual"
+    path = write_supplementary(facts, cov, data, f"{stem}_{code}_{start_year}_{end_year}", period_re=YEAR_RE)
     if facts.empty:
         typer.echo(f"行がありませんでした：{path}")
         return

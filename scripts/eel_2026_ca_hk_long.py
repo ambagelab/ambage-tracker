@@ -1,7 +1,7 @@
 # 公開調査1 カナダ→香港の長期の比較（2015〜2026年、年別）：数量・金額・単価
 # 使い方：python scripts/eel_2026_ca_hk_long.py <追跡ツールのフォルダ> <出力のフォルダ>
 # 前提：ambage analyze の出力（outputs/eel_2026/rows_used.csv）と、reference/fx_annual_fed_g5a.csv（為替の年平均）
-#       香港の2015〜2025年の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*、fetch-hk-annual）を用いる
+#       香港の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*、fetch-hk-annual）を用いる。2026年は9月までの累計（第1.1版で改めた）
 # 列名は英語（意味は columns_glossary.csv）。
 import sys
 from pathlib import Path
@@ -26,9 +26,10 @@ t = pd.DataFrame({
     "hk_imports_ca_origin_fry_t": hk.groupby("year").quantity_std.sum() / 1000,
     "hk_imports_ca_origin_fry_value_hkd_m": hk.groupby("year").value_local.sum() / 1e6,
 }).fillna(0)
-# 香港の年の値：2015〜2025年は年の累計で置き換える（2026年は1〜9月の月の値の和）
+# 香港の年の値は年の累計で置き換える（2026年は9月までの累計）
 a = pd.read_parquet(ROOT / "data/supplementary/hk_annual_03019210_2015_2025.parquet")
-a = a[(a.statistic == "annual") & (a.flow == "import") & (a.partner == "CAN")].set_index("period")
+a = a[(a.statistic == "annual") | ((a.statistic == "ytd") & (a.through_month == END))]
+a = a[(a.flow == "import") & (a.partner == "CAN")].set_index("period")
 for y in a.index.intersection(t.index):
     t.loc[y, "hk_imports_ca_origin_fry_t"] = a.loc[y, "quantity"] / 1000
     t.loc[y, "hk_imports_ca_origin_fry_value_hkd_m"] = a.loc[y, "value"] / 1000

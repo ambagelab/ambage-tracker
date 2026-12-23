@@ -1,7 +1,8 @@
 # 公開調査1 金額による表（表5：米国→香港、表6：香港の稚魚の輸入と輸出）
 # 使い方：python scripts/eel_2026_value_tables.py <追跡ツールのフォルダ> <出力のフォルダ>
 # 前提：data/staging の米国・香港・カナダの取り込み済みファイルと reference/fx_annual_fed_g5a.csv。2026年は1〜9月、為替は2025年の率で近似。
-#       香港の2015〜2025年の年の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*）を用いる。10月〜翌1月の集計は月の値による
+#       香港の年の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*）を用いる。2026年は9月までの累計（第1.1版で改めた）。
+#       10月〜翌1月の集計は月の値による
 # 列名は英語（意味は columns_glossary.csv）。
 import sys, glob
 from pathlib import Path
@@ -19,8 +20,9 @@ ca = pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(str(st / "ca_statca
 ca = ca[(ca.partner == "HKG") & (ca.flow == "re_export") & (ca.period <= END)].copy(); ca["year"] = ca.period.str[:4]
 ca["hkd_m"] = [v * rate(y, "hkd_per_usd") / rate(y, "cad_per_usd") / 1e6 for v, y in zip(ca.value, ca.year)]
 
-# 香港の年の累計（2015〜2025年）
-a = pd.read_parquet(ROOT / "data/supplementary/hk_annual_03019210_2015_2025.parquet"); a = a[a.statistic == "annual"]
+# 香港の年の累計（2015〜2025年と、2026年9月までの累計）
+a = pd.read_parquet(ROOT / "data/supplementary/hk_annual_03019210_2015_2025.parquet")
+a = a[(a.statistic == "annual") | ((a.statistic == "ytd") & (a.through_month == END))]
 def ytd(flows, partner=None):
     d = a[a.flow.isin(flows)]
     return (d[d.partner == partner] if partner else d).groupby("period")[["quantity", "value"]].sum()

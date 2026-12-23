@@ -1,7 +1,7 @@
 # 公開調査1 米国→香港の突き合わせの表（年別、10月〜翌1月）
 # 使い方：python scripts/eel_2026_us_hk_tables.py <追跡ツールのフォルダ> <出力のフォルダ>
 # 前提：data/staging の米国・香港・カナダの取り込み済みファイル。pandas と pyarrow（追跡ツールの依存に含まれる）。
-#       年の表の香港の2015〜2025年の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*）を用いる。10月〜翌1月は月の値による
+#       年の表の香港の値は、年の累計（後の修正を含む。data/supplementary/hk_annual_*）を用いる。2026年は9月までの累計（第1.1版で改めた）。10月〜翌1月は月の値による
 # 列名は英語とし、意味は columns_glossary.csv（Zenodo の記録に収録）に日英で記す（2026年12月1日決定）。
 import sys, glob
 from pathlib import Path
@@ -34,7 +34,8 @@ def table(key):
 
 year = table(lambda p: p[:4])
 a = pd.read_parquet(ROOT / "data/supplementary/hk_annual_03019210_2015_2025.parquet")
-a = a[(a.statistic == "annual") & (a.flow == "import") & (a.partner == "USA")].set_index("period")
+a = a[(a.statistic == "annual") | ((a.statistic == "ytd") & (a.through_month == END))]
+a = a[(a.flow == "import") & (a.partner == "USA")].set_index("period")
 for y in a.index.intersection(year.index):
     year.loc[y, HK] = a.loc[y, "quantity"] / 1000
 year["hk_minus_us_t"] = year[HK] - year[US]

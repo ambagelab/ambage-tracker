@@ -8,9 +8,9 @@ abstract: >-
   A command-line tool that retrieves and imports official trade statistics,
   converts them into one common table and compares the records of trading
   partners. Knowledge specific to a commodity is kept in configuration files.
-  Version 0.1.0 was used for the report given under preferred-citation.
-version: 0.1.0
-date-released: 2026-12-14
+  Version 0.1.1 was used for the report given under preferred-citation.
+version: 0.1.1
+date-released: 2026-12-28
 license: MIT
 repository-code: "https://github.com/ambagelab/ambage-tracker"
 authors:
@@ -19,9 +19,9 @@ authors:
     website: "https://ambagelab.com"
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.24906202
+    value: 10.5281/zenodo.25520156
     description: >-
-      Zenodo record of the report, version 1.0, which also archives the data
+      Zenodo record of the report, version 1.1, which also archives the data
       behind its figures and tables and this version of the code
 keywords:
   - trade statistics
@@ -37,8 +37,10 @@ preferred-citation:
   authors:
     - name: Ambage Lab
   year: 2026
-  version: "1.0"
+  version: "1.1"
+  institution:
+    name: Ambage Lab
   publisher:
     name: Zenodo
-  doi: 10.5281/zenodo.24906202
-  url: "https://doi.org/10.5281/zenodo.24906202"
+  doi: 10.5281/zenodo.25520156
+  url: "https://doi.org/10.5281/zenodo.25520156"

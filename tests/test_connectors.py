@@ -425,6 +425,21 @@ def test_hk_fetch_annual_trims_unpublished_year_and_adds_ytd(tmp_path):
     assert client.calls[2]["period"] == "2024,2025" and client.calls[5]["period"] == "202610,202610"
 
 
+def test_hk_fetch_annual_by_consignment(tmp_path):
+    # 年の累計は積出国別にも公表されている（2026-12-22 確認）。流れは輸入だけになり、月は複数を指定できる
+    client = _Client(lambda p, n: _ok_any(p))
+    facts, cov = hk_idds.fetch_annual("03019210", 2024, 2025, tmp_path, ytd_through="2026-09,2026-10", import_basis="consignment",
+                                      client=client, sleep=lambda s: None, log=lambda m: None)
+    assert set(facts["partner_basis"]) == {"consignment"} and set(facts["flow"]) == {"import"}
+    assert [c["period"] for c in client.calls] == ["2024,2025", "202609,202609", "202610,202610"]
+    assert all(c["ccclass"] == "C" and c["cc"] == "ALL" and "co" not in c and c["ttype"] == "1" for c in client.calls)
+    assert client.calls[0]["sv"] == "QCy,VCy" and client.calls[0]["freq"] == "A"
+    ytd = facts[facts["statistic"] == "ytd"]
+    assert set(ytd["through_month"]) == {"2026-09", "2026-10"} and set(ytd["period"]) == {"2026"}
+    with pytest.raises(ValueError):
+        hk_idds.fetch_annual("03019210", 2024, 2025, tmp_path, import_basis="origin_consignment", client=client)
+
+
 def test_hk_fetch_annual_keeps_annual_when_ytd_rejected(tmp_path):
     def responder(p, n):
         return _fail("Invalid statistics for the frequency") if p["freq"] == "M" else _ok_any(p)
